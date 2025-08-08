@@ -5,6 +5,7 @@
   vars:
     user_name: 'padawan'
     package_name: httpd
+    apache_service_name: httpd
   tasks:
     - name: Install security updates for the kernel
       ansible.builtin.dnf:
@@ -33,7 +34,7 @@
         enabled: true
       when: inventory_hostname in groups['web']
 
-    - name: install firewalld
+    - name: Install firewalld
       ansible.builtin.dnf:
         name: firewalld
         state: present
@@ -48,127 +49,19 @@
 
     - name: Allow HTTP traffic on web servers
       ansible.posix.firewalld:
-        service: http 
+        service: http
         permanent: true
         state: enabled
       when: inventory_hostname in groups['web']
-      notify: Reload Firewall 
+      notify: Reload Firewall
+
+    - name: Update MOTD from Jinja2 Template
+      ansible.builtin.template:
+        src: templates/motd.j2
+        dest: /etc/motd
 
   handlers:
     - name: Reload Firewall
       ansible.builtin.service:
-        name: firewalld 
+        name: firewalld
         state: reloaded
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-A
-A
-A
-A
-A
-A
-A
-A
-A
-A
-A
-A
-        ---
-- name: Basic System Setup
-  hosts: web
-  become: true
-  tasks:
-    - name: Install security updates for the kernel
-      ansible.builtin.dnf:
-        name: 'kernel'
-        state: latest
-        security: true
-
-    - name: Create a new user
-      ansible.builtin.user:
-        name: myuser
-        state: present
-        create_home: true
-
